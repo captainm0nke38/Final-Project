@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="PokéArchitect: An interactive Cyber-Pokédex, Competitive Team Synergy Lab, and 8-Bit Battle Stadium powered by PokéAPI, Web Speech API, Web Audio API, and HTML5 Canvas.">
+  <title>PokéArchitect — Talking Pokédex &amp; Competitive Team Lab</title>
+
+  <link rel="stylesheet" href="./styles.css">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=VT323&display=swap" rel="stylesheet">
+</head>
+<body>
+
+  <div id="toast-container" class="toast-container" role="region" aria-live="polite" aria-label="Notifications"></div>
+
+  <aside id="system-banner" class="system-banner hidden" role="status" aria-live="polite">
+    <div class="banner-inner">
+      <div class="banner-message-wrap">
+        <span class="banner-icon" aria-hidden="true">⚠️</span>
+        <p class="banner-text" id="banner-text">Notice message will appear here.</p>
+      </div>
+      <button type="button" id="banner-dismiss-btn" class="btn-banner-close" aria-label="Dismiss notice">Dismiss</button>
+    </div>
+  </aside>
+
+  <div class="app-shell">
+
+    <header class="top-header">
+      <div class="brand-cluster">
+        <div class="pokedex-lens" id="main-lens" aria-hidden="true">
+          <div class="lens-glint"></div>
+        </div>
+        <div class="sensor-dots" aria-hidden="true">
+          <span class="sensor-dot dot-red"></span>
+          <span class="sensor-dot dot-yellow"></span>
+          <span class="sensor-dot dot-green"></span>
+        </div>
+        <div class="brand-titles">
+          <h1 class="app-title">PokéArchitect <span class="version-pill">v1.0</span></h1>
+          <p class="app-subtitle">Talking Pokédex &bull; Team Synergy Lab &bull; Battle Stadium</p>
+        </div>
+      </div>
+
+      <nav class="mode-tabs" role="tablist" aria-label="Workspace modes">
+        <button type="button" id="tab-btn-pokedex" class="mode-tab active" role="tab" aria-selected="true" aria-controls="panel-pokedex" data-tab="pokedex">
+          <span aria-hidden="true">📖</span> Pokédex
+        </button>
+        <button type="button" id="tab-btn-team" class="mode-tab" role="tab" aria-selected="false" aria-controls="panel-team" data-tab="team">
+          <span aria-hidden="true">🛡️</span> Team Lab <span class="tab-counter" id="team-count-badge">0/6</span>
+        </button>
+        <button type="button" id="tab-btn-arena" class="mode-tab" role="tab" aria-selected="false" aria-controls="panel-arena" data-tab="arena">
+          <span aria-hidden="true">⚔️</span> Battle Arena
+        </button>
+      </nav>
+    </header>
+
+    <main id="panel-pokedex" class="tab-panel active" role="tabpanel" aria-labelledby="tab-btn-pokedex">
+
+      <section class="toolbar-card" aria-label="Search and quick Pokémon selection">
+        <form id="search-form" class="search-form" role="search">
+          <label for="pokemon-search-input" class="sr-only">Search by Pokémon name or Pokédex number</label>
+          <div class="search-input-group">
+            <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <input
+              type="search"
+              id="pokemon-search-input"
+              class="search-input"
+              placeholder="Search Pokémon by name or ID (e.g. Gengar, 25, 448)..."
+              autocomplete="off"
+              spellcheck="false">
+            <button type="submit" id="search-btn" class="btn btn-accent-yellow">Scan</button>
+          </div>
+        </form>
+
+        <div class="toolbar-actions">
+          <button type="button" id="btn-random-pokemon" class="btn btn-dark" title="Scan a random Pokémon">
+            🎲 Surprise Me
+          </button>
+          <button type="button" id="btn-add-to-team" class="btn btn-primary" title="Add currently scanned Pokémon to your 6-member squad">
+            ➕ Add to Team
+          </button>
+          <button type="button" id="btn-share-card" class="btn btn-dark" title="Copy Trainer Card summary to clipboard">
+            📋 Share
+          </button>
+        </div>
+      </section>
+
+      <nav class="preset-strip" aria-label="Featured starter scans">
+        <span class="preset-label">Quick Scans:</span>
+        <ul class="preset-list">
+          <li><button type="button" class="preset-chip active" data-pokemon="pikachu">⚡ Pikachu</button></li>
+          <li><button type="button" class="preset-chip" data-pokemon="charizard">🔥 Charizard</button></li>
+          <li><button type="button" class="preset-chip" data-pokemon="blastoise">💧 Blastoise</button></li>
+          <li><button type="button" class="preset-chip" data-pokemon="venusaur">🌿 Venusaur</button></li>
+          <li><button type="button" class="preset-chip" data-pokemon="gengar">👻 Gengar</button></li>
+          <li><button type="button" class="preset-chip" data-pokemon="mewtwo">🔮 Mewtwo</button></li>
+          <li><button type="button" class="preset-chip" data-pokemon="lucario">🥋 Lucario</button></li>
+          <li><button type="button" class="preset-chip" data-pokemon="eevee">🦊 Eevee</button></li>
+        </ul>
+      </nav>
+
+      <div class="pokedex-grid">
+        <section class="screen-card" aria-labelledby="visual-screen-heading">
+          <header class="screen-header">
+            <span id="visual-screen-heading" class="screen-eyebrow">DATA API &bull; PokéAPI Telemetry</span>
+            <span class="dex-number" id="dex-id-pill">#025</span>
+          </header>
+
+          <figure class="sprite-stage">
+            <div class="sprite-aura" aria-hidden="true"></div>
+            <img
+              id="pokemon-sprite"
+              class="pokemon-sprite"
+              src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/25.png"
+              alt="Official artwork of Pikachu"
+              width="210"
+              height="210">
+            <figcaption class="sprite-controls">
+              <button type="button" id="btn-toggle-shiny" class="btn btn-sm btn-glass" aria-pressed="false">
+                ✨ View Shiny
+              </button>
+              <button type="button" id="btn-play-cry" class="btn btn-sm btn-glass">
+                🔊 Play Cry
+              </button>
+            </figcaption>
+          </figure>
+
+          <div class="identity-block">
+            <h2 id="pokemon-name" class="pokemon-name">Pikachu</h2>
+            <div id="types-container" class="types-row" aria-label="Elemental types">
+              <span class="type-pill type-electric">Electric</span>
+            </div>
+          </div>
+
+          <div class="metrics-strip">
+            <div class="metric-cell">
+              <span class="metric-label">Height</span>
+              <span class="metric-value" id="metric-height">0.4 m</span>
+            </div>
+            <div class="metric-cell">
+              <span class="metric-label">Weight</span>
+              <span class="metric-value" id="metric-weight">6.0 kg</span>
+            </div>
+            <div class="metric-cell">
+              <span class="metric-label">Base XP</span>
+              <span class="metric-value" id="metric-exp">112 XP</span>
+            </div>
+          </div>
+
+          <div class="stats-panel" aria-label="Base combat attributes">
+            <div class="stats-panel-header">
+              <h3 class="panel-subhead">Base Attributes</h3>
+              <span class="bst-badge" id="bst-badge">BST: 320</span>
+            </div>
+            <div class="stat-bars-list" id="stat-bars-list"></div>
+          </div>
+        </section>
+
+        <section class="screen-card" aria-label="Voice narration and 8-bit audio tools">
+
+          <article class="module-box" aria-labelledby="speech-heading">
+            <div class="module-header">
+              <div>
+                <span class="module-eyebrow">BROWSER API #1 &bull; Web Speech API</span>
+                <h3 id="speech-heading" class="module-title">Voice Field Narrator</h3>
+              </div>
+              <div class="status-pill" id="speech-status-indicator">
+                <span class="status-dot" aria-hidden="true"></span>
+                <span class="status-label" id="speech-status-text">Ready</span>
+              </div>
+            </div>
+
+            <p class="module-desc">
+              Synthesizes official Pokédex lore aloud with real-time word tracking and custom pitch tuning.
+            </p>
+
+            <div class="speech-buttons">
+              <button type="button" id="btn-speak-entry" class="btn btn-primary btn-grow">
+                <span aria-hidden="true">▶</span>
+                <span id="speak-btn-text">Read Pokédex Entry</span>
+              </button>
+              <button type="button" id="btn-pause-speech" class="btn btn-glass" disabled>
+                <span id="pause-btn-text">Pause</span>
+              </button>
+              <button type="button" id="btn-stop-speech" class="btn btn-glass" disabled>
+                Stop
+              </button>
+            </div>
+
+            <div class="lore-terminal" aria-label="Pokédex entry transcript">
+              <p class="lore-text" id="pokedex-lore-text">
+                When several of these Pokémon gather, their electricity could build and cause lightning storms.
+              </p>
+            </div>
+
+            <details class="tuning-drawer">
+              <summary class="tuning-summary">
+                <span>Voice &amp; Prosody Calibration</span>
+                <span aria-hidden="true">▾</span>
+              </summary>
+              <div class="tuning-body">
+                <div class="tuning-field">
+                  <label for="select-voice" class="tuning-label">Narrator Voice</label>
+                  <select id="select-voice" class="select-input">
+                    <option value="">Loading system voices...</option>
+                  </select>
+                </div>
+                <div class="tuning-grid">
+                  <div class="tuning-field">
+                    <label for="slider-speech-rate" class="tuning-label">Speed: <span id="val-speech-rate">1.0x</span></label>
+                    <input type="range" id="slider-speech-rate" class="range-slider" min="0.6" max="1.5" step="0.1" value="1.0">
+                  </div>
+                  <div class="tuning-field">
+                    <label for="slider-speech-pitch" class="tuning-label">Pitch: <span id="val-speech-pitch">1.0</span></label>
+                    <input type="range" id="slider-speech-pitch" class="range-slider" min="0.6" max="1.6" step="0.1" value="1.0">
+                  </div>
+                </div>
+              </div>
+            </details>
+          </article>
+
+          <article class="module-box" aria-labelledby="audio-heading">
+            <div class="module-header">
+              <div>
+                <span class="module-eyebrow">BROWSER API #2 &bull; Web Audio API</span>
+                <h3 id="audio-heading" class="module-title">8-Bit Soundboard &amp; Oscilloscope</h3>
+              </div>
+              <div class="status-pill">
+                <span class="status-dot dot-cyan" aria-hidden="true"></span>
+                <span class="status-label" id="audio-status-label">Standby</span>
+              </div>
+            </div>
+
+            <figure class="visualizer-box">
+              <canvas id="audio-visualizer-canvas" class="visualizer-canvas" width="440" height="72" aria-label="Real-time Web Audio frequency spectrum"></canvas>
+              <figcaption class="visualizer-caption">
+                <span>FFT 128 Spectral Output</span>
+                <span id="visualizer-freq-readout">Standby</span>
+              </figcaption>
+            </figure>
+
+            <div class="sfx-grid" role="group" aria-label="Synthesized 8-bit sound triggers">
+              <button type="button" class="btn btn-sfx" id="btn-sfx-fanfare">🎺 Victory Chime</button>
+              <button type="button" class="btn btn-sfx" id="btn-sfx-zap">⚡ Thunder Zap</button>
+              <button type="button" class="btn btn-sfx" id="btn-sfx-tackle">💥 Tackle Strike</button>
+              <button type="button" class="btn btn-sfx" id="btn-sfx-heal">💖 Recovery Tone</button>
+            </div>
+
+            <div class="master-audio-row">
+              <button type="button" id="btn-toggle-mute" class="btn btn-sm btn-glass">
+                <span id="mute-icon" aria-hidden="true">🔊</span>
+                <span id="mute-text">Sound ON</span>
+              </button>
+              <div class="volume-control">
+                <label for="slider-master-volume" class="sr-only">Master Volume</label>
+                <input type="range" id="slider-master-volume" class="range-slider" min="0" max="100" value="70">
+                <span class="volume-readout" id="val-master-volume">70%</span>
+              </div>
+            </div>
+          </article>
+
+        </section>
+      </div>
+    </main>
+
+    <section id="panel-team" class="tab-panel hidden" role="tabpanel" aria-labelledby="tab-btn-team">
+      <div class="toolbar-card">
+        <div class="panel-intro">
+          <h2 class="section-heading">Competitive Team Synergy Lab</h2>
+          <p class="section-desc">Build a 6-Pokémon squad from the Pokédex. Your roster auto-saves locally and calculates live defensive weaknesses &amp; stat geometry.</p>
+        </div>
+        <div class="toolbar-actions">
+          <button type="button" id="btn-autofill-team" class="btn btn-primary">⚡ Auto-Fill Balanced Squad</button>
+          <button type="button" id="btn-clear-team" class="btn btn-dark">🗑️ Clear Roster</button>
+        </div>
+      </div>
+
+      <div class="team-lab-grid">
+        <div class="screen-card">
+          <header class="screen-header">
+            <span class="screen-eyebrow">ACTIVE SQUAD ROSTER (PERSISTED IN LOCALSTORAGE)</span>
+            <span class="bst-badge" id="team-avg-bst">Avg BST: 0</span>
+          </header>
+
+          <div id="team-slots-grid" class="team-slots-grid" aria-live="polite">
+          </div>
+        </div>
+
+        <div class="screen-card">
+          <header class="screen-header">
+            <span class="screen-eyebrow">CANVAS 2D API &bull; SQUAD STAT RADAR</span>
+            <span class="grade-badge" id="team-synergy-grade">Grade: --</span>
+          </header>
+
+          <figure class="radar-stage">
+            <canvas id="team-radar-canvas" class="radar-canvas" width="340" height="280" aria-label="Hexagonal radar chart showing team average base stats"></canvas>
+            <figcaption class="radar-caption">Mean Squad Profile across HP, ATK, DEF, SpA, SpD, and SPE</figcaption>
+          </figure>
+
+          <div class="synergy-summary-box" id="synergy-summary-box">
+            <h3 class="panel-subhead">Defensive Vulnerability Scan</h3>
+            <p class="synergy-note" id="synergy-note">Add Pokémon to your squad to analyze 18-type defensive weaknesses and immunities.</p>
+            <div id="weakness-pills-row" class="weakness-pills-row"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="panel-arena" class="tab-panel hidden" role="tabpanel" aria-labelledby="tab-btn-arena">
+      <div class="screen-card arena-preview-card">
+        <header class="screen-header">
+          <span class="screen-eyebrow">STADIUM CALIBRATION &bull; GYM LEADER CHALLENGE</span>
+          <span class="version-pill">Phase 2 Ready</span>
+        </header>
+
+        <div class="arena-hero">
+          <div class="arena-copy">
+            <h2 class="section-heading">Competitive Battle Simulator</h2>
+            <p class="section-desc">
+              Select a rival Gym Leader below to scout their signature lineup against your active Team Lab roster and test stadium chiptune battle cues. Full turn-based combat rounds arrive in Milestone 3!
+            </p>
+          </div>
+        </div>
+
+        <div class="gym-leaders-grid" id="gym-leaders-grid">
+        </div>
+
+        <div class="arena-scout-panel" id="arena-scout-panel">
+          <h3 class="panel-subhead">Matchup Telemetry Preview</h3>
+          <p class="synergy-note" id="arena-scout-text">Select a Gym Leader card above to preview their squad and launch Web Audio stadium SFX.</p>
+        </div>
+      </div>
+    </section>
+
+    <footer class="app-footer">
+      <div class="footer-left">
+        <p class="footer-title"><strong>PokéArchitect</strong> &bull; Final Project</p>
+        <p class="footer-meta">Powered by PokéAPI, Web Speech API, Web Audio API, Canvas 2D API &amp; Web Storage.</p>
+      </div>
+      <div class="footer-right">
+        <a href="https://pokeapi.co/" target="_blank" rel="noopener noreferrer">PokéAPI Docs</a>
+      </div>
+    </footer>
+
+  </div>
+
+  <script defer src="./js/data.js"></script>
+  <script defer src="./js/services.js"></script>
+  <script defer src="./js/app.js"></script>
+</body>
+</html>
