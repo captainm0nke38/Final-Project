@@ -3,6 +3,7 @@
 class PokeArchitectApp {
   constructor() {
     this.STORAGE_KEY = 'pokearchitect_squad_v1';
+    this.BADGES_KEY = 'pokearchitect_badges_v1';
     this.api = new window.PokeServices.PokeApiService();
     this.audio = new window.PokeServices.ChiptuneAudioEngine();
     this.voice = new window.PokeServices.PokedexVoiceNarrator(
@@ -15,10 +16,13 @@ class PokeArchitectApp {
     this.currentPokemon = null;
     this.isShowingShiny = false;
     this.team = this.loadTeamFromStorage();
+    this.earnedBadges = this.loadBadgesFromStorage();
     this.selectedSlotIndex = this.team.length > 0 ? 0 : null;
     this.matrixFilter = 'all';
     this.selectedMatrixType = null;
     this.selectedLeaderId = null;
+    this.battle = null;
+    this.announceBattleTurns = false;
 
     this.cacheDOM();
     this.bindEvents();
@@ -102,6 +106,36 @@ class PokeArchitectApp {
 
     this.domGymLeadersGrid = document.getElementById('gym-leaders-grid');
     this.domArenaScoutText = document.getElementById('arena-scout-text');
+    this.domArenaBadgesEarned = document.getElementById('arena-badges-earned');
+    this.domBtnStartBattle = document.getElementById('btn-start-battle');
+    this.domBtnResetBattle = document.getElementById('btn-reset-battle');
+    this.domBattleStageContainer = document.getElementById('battle-stage-container');
+    this.domBattleMatchupLabel = document.getElementById('battle-matchup-label');
+    this.domBattleTurnCounter = document.getElementById('battle-turn-counter');
+    this.domOppName = document.getElementById('opp-name');
+    this.domOppTypes = document.getElementById('opp-types');
+    this.domOppHpBar = document.getElementById('opp-hp-bar');
+    this.domOppHpText = document.getElementById('opp-hp-text');
+    this.domOppPartyPips = document.getElementById('opp-party-pips');
+    this.domOppSprite = document.getElementById('opp-sprite');
+    this.domPlayerName = document.getElementById('player-name');
+    this.domPlayerTypes = document.getElementById('player-types');
+    this.domPlayerHpBar = document.getElementById('player-hp-bar');
+    this.domPlayerHpText = document.getElementById('player-hp-text');
+    this.domPlayerPartyPips = document.getElementById('player-party-pips');
+    this.domPlayerSprite = document.getElementById('player-sprite');
+    this.domBattleCommandDeck = document.getElementById('battle-command-deck');
+    this.domBattleMovesGrid = document.getElementById('battle-moves-grid');
+    this.domBattleSwitchRow = document.getElementById('battle-switch-row');
+    this.domBtnBattleHeal = document.getElementById('btn-battle-heal');
+    this.domPotionsLeftCount = document.getElementById('potions-left-count');
+    this.domCombatLogList = document.getElementById('combat-log-list');
+    this.domBtnToggleAnnouncer = document.getElementById('btn-toggle-announcer');
+    this.domBattleResultBanner = document.getElementById('battle-result-banner');
+    this.domBattleResultTitle = document.getElementById('battle-result-title');
+    this.domBattleResultDesc = document.getElementById('battle-result-desc');
+    this.domBtnBattleRematch = document.getElementById('btn-battle-rematch');
+    this.domBtnBattleToLab = document.getElementById('btn-battle-to-lab');
   }
 
   bindEvents() {
@@ -215,6 +249,18 @@ class PokeArchitectApp {
       });
     });
     this.domBannerDismissBtn.addEventListener('click', () => this.hideBanner());
+
+    this.domBtnStartBattle.addEventListener('click', () => this.startBattle());
+    this.domBtnResetBattle.addEventListener('click', () => this.resetBattleUI());
+    this.domBtnBattleHeal.addEventListener('click', () => this.handleBattleHeal());
+    this.domBtnBattleRematch.addEventListener('click', () => this.startBattle());
+    this.domBtnBattleToLab.addEventListener('click', () => this.switchTab('team'));
+    this.domBtnToggleAnnouncer.addEventListener('click', () => {
+      this.announceBattleTurns = !this.announceBattleTurns;
+      this.domBtnToggleAnnouncer.setAttribute('aria-pressed', String(this.announceBattleTurns));
+      this.domBtnToggleAnnouncer.textContent = this.announceBattleTurns ? '🎙️ Voice: ON' : '🎙️ Voice: OFF';
+      if (!this.announceBattleTurns) this.voice.stop();
+    });
   }
 
   switchTab(tabName) {
@@ -996,17 +1042,53 @@ class PokeArchitectApp {
     this.domCoverageTable.appendChild(tbody);
   }
 
+  loadBadgesFromStorage() {
+    try {
+      const saved = localStorage.getItem(this.BADGES_KEY);
+      const parsed = saved ? JSON.parse(saved) : [];
+      return Array.isArray(parsed) ? parsed : [];
+    } catch {
+      return [];
+    }
+  }
+
+  saveBadgesToStorage() {
+    try {
+      localStorage.setItem(this.BADGES_KEY, JSON.stringify(this.earnedBadges));
+    } catch (err) {
+      console.warn('Could not save badges:', err);
+    }
+  }
+
   renderGymLeaders() {
+    if (this.domArenaBadgesEarned) {
+      this.domArenaBadgesEarned.textContent = `Badges: ${this.earnedBadges.length}/${window.PokeData.GYM_LEADERS.length}`;
+    }
+
     this.domGymLeadersGrid.innerHTML = '';
     window.PokeData.GYM_LEADERS.forEach((leader) => {
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'leader-card';
+      if (this.selectedLeaderId === leader.id) {
+        btn.classList.add('selected');
+      }
       btn.setAttribute('data-leader', leader.id);
+
+      const topRow = document.createElement('div');
+      topRow.className = 'leader-top-row';
 
       const name = document.createElement('div');
       name.className = 'leader-name';
       name.textContent = leader.name;
+      topRow.appendChild(name);
+
+      if (this.earnedBadges.includes(leader.id)) {
+        const cleared = document.createElement('span');
+        cleared.className = 'leader-cleared-pill';
+        cleared.textContent = '🏅 DEFEATED';
+        topRow.appendChild(cleared);
+      }
 
       const badge = document.createElement('div');
       badge.className = 'leader-badge';
@@ -1016,7 +1098,7 @@ class PokeArchitectApp {
       roster.className = 'leader-roster';
       roster.textContent = `Lineup: ${leader.roster.join(', ')}`;
 
-      btn.appendChild(name);
+      btn.appendChild(topRow);
       btn.appendChild(badge);
       btn.appendChild(roster);
 
@@ -1026,9 +1108,10 @@ class PokeArchitectApp {
         document.querySelectorAll('.leader-card').forEach((el) => {
           el.classList.toggle('selected', el.getAttribute('data-leader') === leader.id);
         });
+        this.domBtnStartBattle.disabled = false;
         const squadStatus = this.team.length > 0
-          ? `Your active ${this.team.length}-Pokémon squad is staged for deployment.`
-          : 'Add Pokémon in the Pokédex tab first to challenge this leader.';
+          ? `Your active ${this.team.length}-Pokémon squad is ready.`
+          : 'No custom squad yet — clicking Start Battle will auto-load the balanced 6-Pokémon starter squad!';
         this.domArenaScoutText.textContent = `${leader.name} Scouting Report: ${leader.note} (${squadStatus})`;
       });
 
@@ -1036,6 +1119,467 @@ class PokeArchitectApp {
     });
   }
 
+  calcLevel50MaxHp(baseHp) {
+    return Math.floor(((2 * baseHp + 31) * 50) / 100) + 60;
+  }
+
+  calcLevel50Stat(baseStat) {
+    return Math.floor(((2 * baseStat + 31) * 50) / 100) + 5;
+  }
+
+  async createBattleFighter(member) {
+    const moveSlugs = Array.isArray(member.moves) && member.moves.length > 0
+      ? member.moves
+      : ['quick-attack', 'hyper-voice', 'shadow-ball', 'earthquake'];
+    const moves = await Promise.all(moveSlugs.map(slug => this.api.fetchMoveDetails(slug)));
+    const maxHp = this.calcLevel50MaxHp(member.stats.hp || 60);
+
+    return {
+      name: member.name,
+      types: member.types || ['normal'],
+      sprite: member.sprite,
+      maxHp,
+      hp: maxHp,
+      atkMod: 1.0,
+      stats: {
+        attack: this.calcLevel50Stat(member.stats.attack || 60),
+        defense: this.calcLevel50Stat(member.stats.defense || 60),
+        spAtk: this.calcLevel50Stat(member.stats.spAtk || 60),
+        spDef: this.calcLevel50Stat(member.stats.spDef || 60),
+        speed: this.calcLevel50Stat(member.stats.speed || 60)
+      },
+      moves: moves.filter(Boolean)
+    };
+  }
+
+  async startBattle() {
+    if (!this.selectedLeaderId) {
+      this.selectedLeaderId = window.PokeData.GYM_LEADERS[0].id;
+    }
+
+    const leader = window.PokeData.GYM_LEADERS.find(l => l.id === this.selectedLeaderId);
+    if (!leader) return;
+
+    if (this.team.length === 0) {
+      this.autofillSampleTeam();
+    }
+
+    const playerParty = await Promise.all(this.team.map(m => this.createBattleFighter(m)));
+    const oppParty = await Promise.all(leader.squad.map(m => this.createBattleFighter(m)));
+
+    this.battle = {
+      leader,
+      playerParty,
+      oppParty,
+      playerIdx: 0,
+      oppIdx: 0,
+      turn: 1,
+      potionsLeft: 2,
+      isBusy: false,
+      isOver: false
+    };
+
+    this.domBattleMatchupLabel.textContent = `CHALLENGER VS ${leader.name.toUpperCase()}`;
+    this.domBattleResultBanner.classList.add('hidden');
+    this.domBattleCommandDeck.classList.remove('hidden');
+    this.domBtnResetBattle.classList.remove('hidden');
+    this.domBattleStageContainer.classList.remove('hidden');
+    this.domCombatLogList.innerHTML = '';
+
+    this.audio.playFanfare();
+    this.appendBattleLog(`${leader.name} accepts your challenge! Sent out ${oppParty[0].name}!`, 'log-system');
+    this.appendBattleLog(`Go, ${playerParty[0].name}!`, 'log-system');
+    this.renderBattleState();
+  }
+
+  resetBattleUI() {
+    this.battle = null;
+    this.domBattleStageContainer.classList.add('hidden');
+    this.domBtnResetBattle.classList.add('hidden');
+  }
+
+  getActivePlayerFighter() {
+    return this.battle.playerParty[this.battle.playerIdx];
+  }
+
+  getActiveOppFighter() {
+    return this.battle.oppParty[this.battle.oppIdx];
+  }
+
+  renderTypePillsInto(container, types) {
+    container.innerHTML = '';
+    types.forEach((t) => {
+      const pill = document.createElement('span');
+      pill.className = `type-pill type-${t.toLowerCase()}`;
+      pill.textContent = t;
+      container.appendChild(pill);
+    });
+  }
+
+  renderHpBar(barEl, textEl, fighter) {
+    const pct = Math.max(0, Math.round((fighter.hp / fighter.maxHp) * 100));
+    barEl.style.width = `${pct}%`;
+    barEl.classList.remove('hp-warn', 'hp-low');
+    if (pct <= 25) barEl.classList.add('hp-low');
+    else if (pct <= 55) barEl.classList.add('hp-warn');
+    textEl.textContent = `${fighter.hp} / ${fighter.maxHp} HP`;
+  }
+
+  renderPartyPips(container, party) {
+    container.innerHTML = '';
+    party.forEach((member) => {
+      const pip = document.createElement('span');
+      pip.className = 'party-pip';
+      if (member.hp <= 0) pip.classList.add('fainted');
+      pip.title = `${member.name}: ${member.hp}/${member.maxHp} HP`;
+      container.appendChild(pip);
+    });
+  }
+
+  renderBattleState() {
+    if (!this.battle) return;
+    const pFighter = this.getActivePlayerFighter();
+    const oFighter = this.getActiveOppFighter();
+
+    this.domBattleTurnCounter.textContent = `Turn ${this.battle.turn}`;
+    this.domPotionsLeftCount.textContent = String(this.battle.potionsLeft);
+    this.domBtnBattleHeal.disabled = this.battle.isBusy || this.battle.isOver || this.battle.potionsLeft <= 0 || pFighter.hp <= 0 || pFighter.hp === pFighter.maxHp;
+
+    this.domOppName.textContent = oFighter.name;
+    this.renderTypePillsInto(this.domOppTypes, oFighter.types);
+    this.renderHpBar(this.domOppHpBar, this.domOppHpText, oFighter);
+    this.renderPartyPips(this.domOppPartyPips, this.battle.oppParty);
+    this.domOppSprite.src = oFighter.sprite;
+    this.domOppSprite.alt = `${oFighter.name} opponent sprite`;
+    this.domOppSprite.classList.toggle('fainted-sprite', oFighter.hp <= 0);
+
+    this.domPlayerName.textContent = pFighter.name;
+    this.renderTypePillsInto(this.domPlayerTypes, pFighter.types);
+    this.renderHpBar(this.domPlayerHpBar, this.domPlayerHpText, pFighter);
+    this.renderPartyPips(this.domPlayerPartyPips, this.battle.playerParty);
+    this.domPlayerSprite.src = pFighter.sprite;
+    this.domPlayerSprite.alt = `${pFighter.name} active sprite`;
+    this.domPlayerSprite.classList.toggle('fainted-sprite', pFighter.hp <= 0);
+
+    this.domBattleMovesGrid.innerHTML = '';
+    pFighter.moves.forEach((move) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'battle-move-btn';
+      btn.disabled = this.battle.isBusy || this.battle.isOver || pFighter.hp <= 0;
+
+      const top = document.createElement('div');
+      top.className = 'battle-move-top';
+
+      const mName = document.createElement('span');
+      mName.className = 'battle-move-name';
+      mName.textContent = move.name;
+      top.appendChild(mName);
+
+      if (move.power) {
+        const mult = this.getDefensiveMultiplier(oFighter, move.type);
+        if (mult >= 2 || mult < 1) {
+          const hint = document.createElement('span');
+          hint.className = 'eff-hint';
+          if (mult >= 2) {
+            hint.classList.add('eff-super');
+            hint.textContent = `${mult}× Super`;
+          } else if (mult === 0) {
+            hint.classList.add('eff-immune');
+            hint.textContent = '0× Immune';
+          } else {
+            hint.classList.add('eff-resist');
+            hint.textContent = `${mult}× Resist`;
+          }
+          top.appendChild(hint);
+        }
+      }
+
+      const meta = document.createElement('div');
+      meta.className = 'move-meta-row';
+      const tPill = document.createElement('span');
+      tPill.className = `type-pill type-${move.type}`;
+      tPill.textContent = move.type;
+      const spec = document.createElement('span');
+      spec.textContent = move.power ? `${move.power} PWR • ${move.category}` : `STATUS • ${move.category}`;
+      meta.appendChild(tPill);
+      meta.appendChild(spec);
+
+      btn.appendChild(top);
+      btn.appendChild(meta);
+      btn.addEventListener('click', () => this.executePlayerMove(move));
+      this.domBattleMovesGrid.appendChild(btn);
+    });
+
+    this.domBattleSwitchRow.innerHTML = '';
+    this.battle.playerParty.forEach((member, idx) => {
+      const sBtn = document.createElement('button');
+      sBtn.type = 'button';
+      sBtn.className = 'switch-btn';
+      if (idx === this.battle.playerIdx) sBtn.classList.add('active-fighter');
+      sBtn.textContent = member.hp > 0 ? `${member.name} (${member.hp})` : `${member.name} (KO)`;
+      sBtn.disabled = this.battle.isBusy || this.battle.isOver || idx === this.battle.playerIdx || member.hp <= 0;
+      sBtn.addEventListener('click', () => this.handlePlayerSwitch(idx));
+      this.domBattleSwitchRow.appendChild(sBtn);
+    });
+  }
+
+  computeAttackDamage(attacker, defender, move) {
+    if (!move.power || move.category === 'status') {
+      return { isStatus: true, damage: 0, mult: 1, isCrit: false };
+    }
+
+    const mult = this.getDefensiveMultiplier(defender, move.type);
+    if (mult === 0) {
+      return { isStatus: false, damage: 0, mult: 0, isCrit: false };
+    }
+
+    const isPhysical = move.category === 'physical';
+    const atkStat = (isPhysical ? attacker.stats.attack : attacker.stats.spAtk) * attacker.atkMod;
+    const defStat = isPhysical ? defender.stats.defense : defender.stats.spDef;
+    const stab = attacker.types.includes(move.type) ? 1.5 : 1.0;
+    const isCrit = Math.random() < 0.0625;
+    const critMult = isCrit ? 1.5 : 1.0;
+    const rng = 0.85 + Math.random() * 0.15;
+
+    const base = (((2 * 50) / 5 + 2) * move.power * (atkStat / defStat)) / 50 + 2;
+    const damage = Math.max(1, Math.floor(base * stab * mult * critMult * rng));
+    return { isStatus: false, damage, mult, isCrit };
+  }
+
+  triggerHitAnimation(spriteEl) {
+    spriteEl.classList.remove('hit-shake');
+    void spriteEl.offsetWidth;
+    spriteEl.classList.add('hit-shake');
+  }
+
+  performStrike(attacker, defender, move, isPlayerAttack) {
+    const targetSprite = isPlayerAttack ? this.domOppSprite : this.domPlayerSprite;
+    const result = this.computeAttackDamage(attacker, defender, move);
+
+    if (result.isStatus) {
+      if (move.slug === 'roost') {
+        const healAmt = Math.max(1, Math.round(attacker.maxHp * 0.35));
+        attacker.hp = Math.min(attacker.maxHp, attacker.hp + healAmt);
+        this.audio.playHeal();
+        this.appendBattleLog(`${attacker.name} used ${move.name} and restored ${healAmt} HP!`, isPlayerAttack ? 'log-super' : 'log-enemy');
+      } else {
+        attacker.atkMod = Math.min(2.0, attacker.atkMod + 0.25);
+        this.audio.playHeal();
+        this.appendBattleLog(`${attacker.name} used ${move.name}! Offensive power rose!`, isPlayerAttack ? 'log-super' : 'log-enemy');
+      }
+      return;
+    }
+
+    if (result.mult === 0) {
+      this.audio.playBeep();
+      this.appendBattleLog(`${attacker.name} used ${move.name}, but it had no effect on ${defender.name}!`, 'log-system');
+      return;
+    }
+
+    if (move.category === 'physical') this.audio.playTackle();
+    else this.audio.playZap();
+
+    defender.hp = Math.max(0, defender.hp - result.damage);
+    this.triggerHitAnimation(targetSprite);
+
+    let suffix = '';
+    if (result.mult >= 2) suffix += " It's super effective!";
+    else if (result.mult < 1) suffix += " It's not very effective...";
+    if (result.isCrit) suffix += ' A critical hit!';
+
+    const logCls = result.mult >= 2 && isPlayerAttack ? 'log-super' : isPlayerAttack ? '' : 'log-enemy';
+    this.appendBattleLog(`${attacker.name} used ${move.name} for ${result.damage} dmg!${suffix}`, logCls);
+  }
+
+  chooseAiMove(aiFighter, targetFighter) {
+    const damagingMoves = aiFighter.moves.filter(m => m.power && m.power > 0);
+    if (damagingMoves.length === 0) return aiFighter.moves[0];
+
+    let bestMove = damagingMoves[0];
+    let bestScore = -1;
+    damagingMoves.forEach((m) => {
+      const mult = this.getDefensiveMultiplier(targetFighter, m.type);
+      const stab = aiFighter.types.includes(m.type) ? 1.5 : 1.0;
+      const score = m.power * mult * stab * (0.9 + Math.random() * 0.2);
+      if (score > bestScore) {
+        bestScore = score;
+        bestMove = m;
+      }
+    });
+    return bestMove;
+  }
+
+  waitMs(ms) {
+    return new Promise(resolve => setTimeout(resolve, ms));
+  }
+
+  async executePlayerMove(move) {
+    if (!this.battle || this.battle.isBusy || this.battle.isOver) return;
+    this.battle.isBusy = true;
+    this.renderBattleState();
+
+    const pFighter = this.getActivePlayerFighter();
+    const oFighter = this.getActiveOppFighter();
+    const playerFirst = pFighter.stats.speed >= oFighter.stats.speed;
+
+    if (playerFirst) {
+      this.performStrike(pFighter, oFighter, move, true);
+      this.renderBattleState();
+      if (await this.checkPostStrikeState()) return;
+
+      await this.waitMs(550);
+      const aiMove = this.chooseAiMove(oFighter, pFighter);
+      this.performStrike(oFighter, pFighter, aiMove, false);
+      this.renderBattleState();
+      if (await this.checkPostStrikeState()) return;
+    } else {
+      const aiMove = this.chooseAiMove(oFighter, pFighter);
+      this.performStrike(oFighter, pFighter, aiMove, false);
+      this.renderBattleState();
+      if (await this.checkPostStrikeState()) return;
+
+      await this.waitMs(550);
+      this.performStrike(pFighter, oFighter, move, true);
+      this.renderBattleState();
+      if (await this.checkPostStrikeState()) return;
+    }
+
+    this.battle.turn += 1;
+    this.battle.isBusy = false;
+    this.renderBattleState();
+  }
+
+  async handleBattleHeal() {
+    if (!this.battle || this.battle.isBusy || this.battle.isOver || this.battle.potionsLeft <= 0) return;
+    const pFighter = this.getActivePlayerFighter();
+    if (pFighter.hp <= 0 || pFighter.hp === pFighter.maxHp) return;
+
+    this.battle.isBusy = true;
+    this.battle.potionsLeft -= 1;
+    const healAmt = Math.max(1, Math.round(pFighter.maxHp * 0.45));
+    pFighter.hp = Math.min(pFighter.maxHp, pFighter.hp + healAmt);
+    this.audio.playHeal();
+    this.appendBattleLog(`Used Hyper Potion! ${pFighter.name} recovered ${healAmt} HP.`, 'log-super');
+    this.renderBattleState();
+
+    await this.waitMs(550);
+    const oFighter = this.getActiveOppFighter();
+    if (oFighter.hp > 0) {
+      const aiMove = this.chooseAiMove(oFighter, pFighter);
+      this.performStrike(oFighter, pFighter, aiMove, false);
+      this.renderBattleState();
+      if (await this.checkPostStrikeState()) return;
+    }
+
+    this.battle.turn += 1;
+    this.battle.isBusy = false;
+    this.renderBattleState();
+  }
+
+  async handlePlayerSwitch(newIdx) {
+    if (!this.battle || this.battle.isBusy || this.battle.isOver) return;
+    const target = this.battle.playerParty[newIdx];
+    if (!target || target.hp <= 0) return;
+
+    const wasForcedSwitch = this.getActivePlayerFighter().hp <= 0;
+    this.battle.isBusy = true;
+    this.battle.playerIdx = newIdx;
+    this.audio.playBeep();
+    this.appendBattleLog(`Switched in ${target.name}!`, 'log-system');
+    this.renderBattleState();
+
+    if (!wasForcedSwitch) {
+      await this.waitMs(550);
+      const oFighter = this.getActiveOppFighter();
+      if (oFighter.hp > 0) {
+        const aiMove = this.chooseAiMove(oFighter, target);
+        this.performStrike(oFighter, target, aiMove, false);
+        this.renderBattleState();
+        if (await this.checkPostStrikeState()) return;
+      }
+      this.battle.turn += 1;
+    }
+
+    this.battle.isBusy = false;
+    this.renderBattleState();
+  }
+
+  async checkPostStrikeState() {
+    const pFighter = this.getActivePlayerFighter();
+    const oFighter = this.getActiveOppFighter();
+
+    if (oFighter.hp <= 0) {
+      this.appendBattleLog(`${oFighter.name} fainted!`, 'log-super');
+      const nextOppIdx = this.battle.oppParty.findIndex(f => f.hp > 0);
+      if (nextOppIdx === -1) {
+        this.endBattle(true);
+        return true;
+      }
+      await this.waitMs(500);
+      this.battle.oppIdx = nextOppIdx;
+      const nextOpp = this.getActiveOppFighter();
+      this.appendBattleLog(`${this.battle.leader.name} sent out ${nextOpp.name}!`, 'log-system');
+      this.battle.turn += 1;
+      this.battle.isBusy = false;
+      this.renderBattleState();
+      return true;
+    }
+
+    if (pFighter.hp <= 0) {
+      this.appendBattleLog(`${pFighter.name} fainted!`, 'log-enemy');
+      const nextAlive = this.battle.playerParty.findIndex(f => f.hp > 0);
+      if (nextAlive === -1) {
+        this.endBattle(false);
+        return true;
+      }
+      this.appendBattleLog('Choose your next squad member from the Switch bar below!', 'log-system');
+      this.battle.isBusy = false;
+      this.renderBattleState();
+      return true;
+    }
+
+    return false;
+  }
+
+  endBattle(playerWon) {
+    this.battle.isOver = true;
+    this.battle.isBusy = false;
+    this.domBattleCommandDeck.classList.add('hidden');
+    this.domBattleResultBanner.classList.remove('hidden');
+
+    if (playerWon) {
+      this.audio.playFanfare();
+      if (!this.earnedBadges.includes(this.battle.leader.id)) {
+        this.earnedBadges.push(this.battle.leader.id);
+        this.saveBadgesToStorage();
+        this.renderGymLeaders();
+      }
+      this.domBattleResultTitle.textContent = `🏆 Victory vs ${this.battle.leader.name}!`;
+      this.domBattleResultDesc.textContent = `You conquered ${this.battle.leader.badge} in ${this.battle.turn} turns!`;
+      this.appendBattleLog(`VICTORY! Earned ${this.battle.leader.badge}!`, 'log-super');
+    } else {
+      this.audio.playTackle();
+      this.domBattleResultTitle.textContent = `Defeated by ${this.battle.leader.name}`;
+      this.domBattleResultDesc.textContent = 'Check your type weaknesses in Team Lab, adjust movesets, and challenge again!';
+      this.appendBattleLog('All squad members fainted. Regroup in Team Lab!', 'log-enemy');
+    }
+
+    this.renderBattleState();
+  }
+
+  appendBattleLog(message, styleClass = '') {
+    const li = document.createElement('li');
+    li.className = `log-entry ${styleClass}`.trim();
+    li.textContent = message;
+    this.domCombatLogList.appendChild(li);
+    this.domCombatLogList.scrollTop = this.domCombatLogList.scrollHeight;
+
+    if (this.announceBattleTurns) {
+      this.voice.speak(message);
+    }
+  }
+  
   async shareCard() {
     if (!this.currentPokemon) return;
     const text = `PokéArchitect Scan: ${this.currentPokemon.name} (#${this.currentPokemon.id}) | ${this.currentPokemon.types.join('/')} | "${this.currentPokemon.flavorText}"`;

@@ -39,12 +39,11 @@
           <span class="sensor-dot dot-green"></span>
         </div>
         <div class="brand-titles">
-          <h1 class="app-title">PokéArchitect <span class="version-pill">v1.5</span></h1>
+          <h1 class="app-title">PokéArchitect <span class="version-pill">v2.0</span></h1>
           <p class="app-subtitle">Talking Pokédex &bull; Team Synergy Lab &bull; Battle Stadium</p>
         </div>
       </div>
 
-      <!-- Primary 3-Tab Switcher -->
       <nav class="mode-tabs" role="tablist" aria-label="Workspace modes">
         <button type="button" id="tab-btn-pokedex" class="mode-tab active" role="tab" aria-selected="true" aria-controls="panel-pokedex" data-tab="pokedex">
           <span aria-hidden="true">📖</span> Pokédex
@@ -284,7 +283,6 @@
       </div>
 
       <div class="team-lab-grid">
-    
         <div class="screen-card">
           <header class="screen-header">
             <span class="screen-eyebrow">ACTIVE SQUAD ROSTER (PERSISTED IN LOCALSTORAGE)</span>
@@ -292,7 +290,6 @@
           </header>
 
           <div id="team-slots-grid" class="team-slots-grid" aria-live="polite">
-
           </div>
 
           <div class="moveset-editor" id="moveset-editor" aria-live="polite">
@@ -311,7 +308,6 @@
               </div>
 
               <div class="move-slots-grid" id="move-slots-grid">
-
               </div>
             </div>
           </div>
@@ -351,7 +347,6 @@
 
         <div class="matrix-table-scroll">
           <table class="coverage-table" id="coverage-table" aria-label="18-Type defensive weakness and offensive coverage matrix">
-
           </table>
         </div>
 
@@ -362,28 +357,118 @@
     </section>
 
     <section id="panel-arena" class="tab-panel hidden" role="tabpanel" aria-labelledby="tab-btn-arena">
-      <div class="screen-card arena-preview-card">
+      <div class="screen-card arena-setup-card">
         <header class="screen-header">
-          <span class="screen-eyebrow">STADIUM CALIBRATION &bull; GYM LEADER CHALLENGE</span>
-          <span class="version-pill">Phase 2 Ready</span>
+          <span class="screen-eyebrow">MILESTONE 3 &bull; PLAYABLE TURN-BASED STADIUM</span>
+          <span class="version-pill" id="arena-badges-earned">Badges: 0/3</span>
         </header>
 
         <div class="arena-hero">
           <div class="arena-copy">
-            <h2 class="section-heading">Competitive Battle Simulator</h2>
+            <h2 class="section-heading">Competitive Battle Arena</h2>
             <p class="section-desc">
-              Select a rival Gym Leader below to scout their signature lineup against your active Team Lab roster and test stadium chiptune battle cues. Full turn-based combat rounds arrive in Milestone 3!
+              Pick a Gym Leader, then launch a turn-based 3vN battle using your custom Team Lab movesets, STAB &amp; type multipliers, and Web Audio 8-bit combat SFX!
             </p>
+          </div>
+          <div class="toolbar-actions">
+            <button type="button" id="btn-start-battle" class="btn btn-primary" disabled>⚔️ Start Battle</button>
+            <button type="button" id="btn-reset-battle" class="btn btn-dark hidden">🔄 Reset Match</button>
           </div>
         </div>
 
         <div class="gym-leaders-grid" id="gym-leaders-grid">
-
         </div>
 
         <div class="arena-scout-panel" id="arena-scout-panel">
           <h3 class="panel-subhead">Matchup Telemetry Preview</h3>
-          <p class="synergy-note" id="arena-scout-text">Select a Gym Leader card above to preview their squad and launch Web Audio stadium SFX.</p>
+          <p class="synergy-note" id="arena-scout-text">Select a Gym Leader card above to scout their lineup and stage your squad for battle.</p>
+        </div>
+      </div>
+
+      <div id="battle-stage-container" class="battle-stage-container hidden" aria-live="polite">
+        <div class="battle-grid">
+          <div class="screen-card battle-field-card">
+            <header class="screen-header">
+              <span class="screen-eyebrow" id="battle-matchup-label">GYM CHALLENGE</span>
+              <span class="bst-badge" id="battle-turn-counter">Turn 1</span>
+            </header>
+
+            <div class="arena-field">
+              <div class="combatant-panel opponent-panel" id="opponent-panel">
+                <div class="combatant-hud">
+                  <div class="combatant-title-row">
+                    <span class="combatant-name" id="opp-name">Raichu</span>
+                    <span class="combatant-lvl">Lv.50</span>
+                  </div>
+                  <div class="combatant-types" id="opp-types"></div>
+                  <div class="hp-bar-track">
+                    <div class="hp-bar-fill" id="opp-hp-bar"></div>
+                  </div>
+                  <div class="hp-meta-row">
+                    <span class="hp-numbers" id="opp-hp-text">120 / 120 HP</span>
+                    <div class="party-pips" id="opp-party-pips" aria-label="Opponent remaining Pokémon"></div>
+                  </div>
+                </div>
+                <div class="combatant-sprite-wrap">
+                  <img id="opp-sprite" class="battle-sprite" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/26.png" alt="Opponent Pokémon">
+                </div>
+              </div>
+
+              <div class="combatant-panel player-panel" id="player-panel">
+                <div class="combatant-sprite-wrap">
+                  <img id="player-sprite" class="battle-sprite" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/25.png" alt="Your active Pokémon">
+                </div>
+                <div class="combatant-hud">
+                  <div class="combatant-title-row">
+                    <span class="combatant-name" id="player-name">Pikachu</span>
+                    <span class="combatant-lvl">Lv.50</span>
+                  </div>
+                  <div class="combatant-types" id="player-types"></div>
+                  <div class="hp-bar-track">
+                    <div class="hp-bar-fill" id="player-hp-bar"></div>
+                  </div>
+                  <div class="hp-meta-row">
+                    <span class="hp-numbers" id="player-hp-text">110 / 110 HP</span>
+                    <div class="party-pips" id="player-party-pips" aria-label="Your remaining Pokémon"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div id="battle-result-banner" class="battle-result-banner hidden">
+              <h3 class="result-title" id="battle-result-title">Victory!</h3>
+              <p class="result-desc" id="battle-result-desc">You defeated the Gym Leader!</p>
+              <div class="toolbar-actions">
+                <button type="button" id="btn-battle-rematch" class="btn btn-primary">⚔️ Rematch</button>
+                <button type="button" id="btn-battle-to-lab" class="btn btn-dark">🛡️ Edit Team Lab</button>
+              </div>
+            </div>
+
+            <div class="command-deck" id="battle-command-deck">
+              <div class="command-deck-header">
+                <h3 class="panel-subhead">Select Your Attack</h3>
+                <button type="button" id="btn-battle-heal" class="btn btn-sm btn-glass">💖 Hyper Potion (<span id="potions-left-count">2</span> left)</button>
+              </div>
+
+              <div class="battle-moves-grid" id="battle-moves-grid">
+              </div>
+
+              <div class="switch-strip">
+                <span class="panel-subhead">Switch Squad Member:</span>
+                <div class="switch-buttons-row" id="battle-switch-row">
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="screen-card battle-log-card">
+            <header class="screen-header">
+              <span class="screen-eyebrow">COMBAT TELEMETRY LOG</span>
+              <button type="button" id="btn-toggle-announcer" class="btn btn-sm btn-glass" aria-pressed="false">🎙️ Voice: OFF</button>
+            </header>
+            <ol class="combat-log-list" id="combat-log-list" aria-live="polite">
+            </ol>
+          </div>
         </div>
       </div>
     </section>

@@ -6,7 +6,6 @@ window.PokeData = {
     'fighting', 'poison', 'ground', 'flying', 'psychic', 'bug',
     'rock', 'ghost', 'dragon', 'dark', 'steel', 'fairy'
   ],
-
   DEFENSE_CHART: {
     normal:   { fighting: 2, ghost: 0 },
     fire:     { water: 2, ground: 2, rock: 2, fire: 0.5, grass: 0.5, ice: 0.5, bug: 0.5, steel: 0.5, fairy: 0.5 },
@@ -75,7 +74,11 @@ window.PokeData = {
     'calm-mind':     { slug: 'calm-mind', name: 'Calm Mind', type: 'psychic', power: null, accuracy: null, category: 'status' },
     'dragon-pulse':  { slug: 'dragon-pulse', name: 'Dragon Pulse', type: 'dragon', power: 85, accuracy: 100, category: 'special' },
     'hyper-voice':   { slug: 'hyper-voice', name: 'Hyper Voice', type: 'normal', power: 90, accuracy: 100, category: 'special' },
-    'tackle':        { slug: 'tackle', name: 'Tackle', type: 'normal', power: 40, accuracy: 100, category: 'physical' }
+    'tackle':        { slug: 'tackle', name: 'Tackle', type: 'normal', power: 40, accuracy: 100, category: 'physical' },
+    'thunder':       { slug: 'thunder', name: 'Thunder', type: 'electric', power: 110, accuracy: 70, category: 'special' },
+    'dazzling-gleam':{ slug: 'dazzling-gleam', name: 'Dazzling Gleam', type: 'fairy', power: 80, accuracy: 100, category: 'special' },
+    'crunch':        { slug: 'crunch', name: 'Crunch', type: 'dark', power: 80, accuracy: 100, category: 'physical' },
+    'close-combat':  { slug: 'close-combat', name: 'Close Combat', type: 'fighting', power: 120, accuracy: 100, category: 'physical' }
   },
 
   SIGNATURE_MOVESETS: {
@@ -203,15 +206,67 @@ window.PokeData = {
       badge: '⚡ Thunder Badge • Vermilion Gym',
       specialty: 'electric',
       roster: ['Raichu', 'Electrode', 'Magneton'],
-      note: 'High-speed Electric sweepers. Ground-type coverage neutralizes his entire lineup.'
+      note: 'High-speed Electric sweepers. Ground-type coverage neutralizes his entire lineup.',
+      squad: [
+        {
+          id: 26,
+          name: 'Raichu',
+          types: ['electric'],
+          sprite: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/26.png',
+          stats: { hp: 60, attack: 90, defense: 55, spAtk: 90, spDef: 80, speed: 110 },
+          moves: ['thunderbolt', 'quick-attack', 'iron-tail', 'focus-blast']
+        },
+        {
+          id: 101,
+          name: 'Electrode',
+          types: ['electric'],
+          sprite: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/101.png',
+          stats: { hp: 60, attack: 50, defense: 70, spAtk: 80, spDef: 80, speed: 150 },
+          moves: ['thunder', 'hyper-voice', 'thunder-wave', 'quick-attack']
+        },
+        {
+          id: 82,
+          name: 'Magneton',
+          types: ['electric', 'steel'],
+          sprite: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/82.png',
+          stats: { hp: 50, attack: 60, defense: 95, spAtk: 120, spDef: 70, speed: 70 },
+          moves: ['thunderbolt', 'flash-cannon', 'thunder-wave', 'hyper-voice']
+        }
+      ]
     },
     {
       id: 'sabrina',
       name: 'Sabrina',
       badge: '🔮 Marsh Badge • Saffron Gym',
       specialty: 'psychic',
-      roster: ['Alakazam', 'Espeon', 'Mr. Mime'],
-      note: 'Blistering Special Attack pressure. Dark, Ghost, or Bug attackers hit hard.'
+      roster: ['Mr. Mime', 'Espeon', 'Alakazam'],
+      note: 'Blistering Special Attack pressure. Dark, Ghost, or Bug attackers hit hard.',
+      squad: [
+        {
+          id: 122,
+          name: 'Mr. Mime',
+          types: ['psychic', 'fairy'],
+          sprite: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/122.png',
+          stats: { hp: 40, attack: 45, defense: 65, spAtk: 100, spDef: 120, speed: 90 },
+          moves: ['psychic', 'dazzling-gleam', 'shadow-ball', 'calm-mind']
+        },
+        {
+          id: 196,
+          name: 'Espeon',
+          types: ['psychic'],
+          sprite: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/196.png',
+          stats: { hp: 65, attack: 65, defense: 60, spAtk: 130, spDef: 95, speed: 110 },
+          moves: ['psychic', 'dazzling-gleam', 'shadow-ball', 'quick-attack']
+        },
+        {
+          id: 65,
+          name: 'Alakazam',
+          types: ['psychic'],
+          sprite: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/65.png',
+          stats: { hp: 55, attack: 50, defense: 45, spAtk: 135, spDef: 95, speed: 120 },
+          moves: ['psychic', 'focus-blast', 'energy-ball', 'shadow-ball']
+        }
+      ]
     },
     {
       id: 'cynthia',
@@ -219,7 +274,33 @@ window.PokeData = {
       badge: '🏆 Sinnoh League • Elite Summit',
       specialty: 'dragon',
       roster: ['Spiritomb', 'Lucario', 'Garchomp'],
-      note: 'Balanced championship squad with minimal weaknesses. Requires Ice and Fairy coverage.'
+      note: 'Balanced championship squad with minimal weaknesses. Requires Ice and Fairy coverage.',
+      squad: [
+        {
+          id: 442,
+          name: 'Spiritomb',
+          types: ['ghost', 'dark'],
+          sprite: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/442.png',
+          stats: { hp: 50, attack: 92, defense: 108, spAtk: 92, spDef: 108, speed: 35 },
+          moves: ['shadow-ball', 'dark-pulse', 'psychic', 'calm-mind']
+        },
+        {
+          id: 448,
+          name: 'Lucario',
+          types: ['fighting', 'steel'],
+          sprite: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/448.png',
+          stats: { hp: 70, attack: 110, defense: 70, spAtk: 115, spDef: 70, speed: 90 },
+          moves: ['aura-sphere', 'flash-cannon', 'close-combat', 'dragon-pulse']
+        },
+        {
+          id: 445,
+          name: 'Garchomp',
+          types: ['dragon', 'ground'],
+          sprite: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/445.png',
+          stats: { hp: 108, attack: 130, defense: 95, spAtk: 80, spDef: 85, speed: 102 },
+          moves: ['dragon-claw', 'earthquake', 'crunch', 'flamethrower']
+        }
+      ]
     }
   ]
 };
