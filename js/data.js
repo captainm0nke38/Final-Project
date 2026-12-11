@@ -28,6 +28,67 @@ window.PokeData = {
     fairy:    { poison: 2, steel: 2, fighting: 0.5, bug: 0.5, dark: 0.5, dragon: 0 }
   },
 
+  OFFENSE_CHART: {
+    normal:   [],
+    fire:     ['grass', 'ice', 'bug', 'steel'],
+    water:    ['fire', 'ground', 'rock'],
+    electric: ['water', 'flying'],
+    grass:    ['water', 'ground', 'rock'],
+    ice:      ['grass', 'ground', 'flying', 'dragon'],
+    fighting: ['normal', 'ice', 'rock', 'dark', 'steel'],
+    poison:   ['grass', 'fairy'],
+    ground:   ['fire', 'electric', 'poison', 'rock', 'steel'],
+    flying:   ['grass', 'fighting', 'bug'],
+    psychic:  ['fighting', 'poison'],
+    bug:      ['grass', 'psychic', 'dark'],
+    rock:     ['fire', 'ice', 'flying', 'bug'],
+    ghost:    ['psychic', 'ghost'],
+    dragon:   ['dragon'],
+    dark:     ['psychic', 'ghost'],
+    steel:    ['ice', 'rock', 'fairy'],
+    fairy:    ['fighting', 'dragon', 'dark']
+  },
+
+  ROLES: ['Balanced', 'Physical Sweeper', 'Special Sweeper', 'Tank / Wall', 'Lead Support'],
+
+  OFFLINE_MOVES: {
+    'thunderbolt':   { slug: 'thunderbolt', name: 'Thunderbolt', type: 'electric', power: 90, accuracy: 100, category: 'special' },
+    'quick-attack':  { slug: 'quick-attack', name: 'Quick Attack', type: 'normal', power: 40, accuracy: 100, category: 'physical' },
+    'iron-tail':     { slug: 'iron-tail', name: 'Iron Tail', type: 'steel', power: 100, accuracy: 75, category: 'physical' },
+    'thunder-wave':  { slug: 'thunder-wave', name: 'Thunder Wave', type: 'electric', power: null, accuracy: 90, category: 'status' },
+    'flamethrower':  { slug: 'flamethrower', name: 'Flamethrower', type: 'fire', power: 90, accuracy: 100, category: 'special' },
+    'air-slash':     { slug: 'air-slash', name: 'Air Slash', type: 'flying', power: 75, accuracy: 95, category: 'special' },
+    'dragon-claw':   { slug: 'dragon-claw', name: 'Dragon Claw', type: 'dragon', power: 80, accuracy: 100, category: 'physical' },
+    'roost':         { slug: 'roost', name: 'Roost', type: 'flying', power: null, accuracy: null, category: 'status' },
+    'hydro-pump':    { slug: 'hydro-pump', name: 'Hydro Pump', type: 'water', power: 110, accuracy: 80, category: 'special' },
+    'surf':          { slug: 'surf', name: 'Surf', type: 'water', power: 90, accuracy: 100, category: 'special' },
+    'ice-beam':      { slug: 'ice-beam', name: 'Ice Beam', type: 'ice', power: 90, accuracy: 100, category: 'special' },
+    'flash-cannon':  { slug: 'flash-cannon', name: 'Flash Cannon', type: 'steel', power: 80, accuracy: 100, category: 'special' },
+    'energy-ball':   { slug: 'energy-ball', name: 'Energy Ball', type: 'grass', power: 90, accuracy: 100, category: 'special' },
+    'sludge-bomb':   { slug: 'sludge-bomb', name: 'Sludge Bomb', type: 'poison', power: 90, accuracy: 100, category: 'special' },
+    'earthquake':    { slug: 'earthquake', name: 'Earthquake', type: 'ground', power: 100, accuracy: 100, category: 'physical' },
+    'shadow-ball':   { slug: 'shadow-ball', name: 'Shadow Ball', type: 'ghost', power: 80, accuracy: 100, category: 'special' },
+    'dark-pulse':    { slug: 'dark-pulse', name: 'Dark Pulse', type: 'dark', power: 80, accuracy: 100, category: 'special' },
+    'focus-blast':   { slug: 'focus-blast', name: 'Focus Blast', type: 'fighting', power: 120, accuracy: 70, category: 'special' },
+    'psychic':       { slug: 'psychic', name: 'Psychic', type: 'psychic', power: 90, accuracy: 100, category: 'special' },
+    'aura-sphere':   { slug: 'aura-sphere', name: 'Aura Sphere', type: 'fighting', power: 80, accuracy: null, category: 'special' },
+    'calm-mind':     { slug: 'calm-mind', name: 'Calm Mind', type: 'psychic', power: null, accuracy: null, category: 'status' },
+    'dragon-pulse':  { slug: 'dragon-pulse', name: 'Dragon Pulse', type: 'dragon', power: 85, accuracy: 100, category: 'special' },
+    'hyper-voice':   { slug: 'hyper-voice', name: 'Hyper Voice', type: 'normal', power: 90, accuracy: 100, category: 'special' },
+    'tackle':        { slug: 'tackle', name: 'Tackle', type: 'normal', power: 40, accuracy: 100, category: 'physical' }
+  },
+
+  SIGNATURE_MOVESETS: {
+    pikachu:   ['thunderbolt', 'quick-attack', 'iron-tail', 'thunder-wave'],
+    charizard: ['flamethrower', 'air-slash', 'dragon-claw', 'roost'],
+    blastoise: ['surf', 'ice-beam', 'flash-cannon', 'hydro-pump'],
+    venusaur:  ['energy-ball', 'sludge-bomb', 'earthquake', 'hyper-voice'],
+    gengar:    ['shadow-ball', 'sludge-bomb', 'focus-blast', 'dark-pulse'],
+    mewtwo:    ['psychic', 'aura-sphere', 'ice-beam', 'calm-mind'],
+    lucario:   ['aura-sphere', 'flash-cannon', 'dragon-pulse', 'quick-attack'],
+    eevee:     ['hyper-voice', 'quick-attack', 'shadow-ball', 'tackle']
+  },
+
   OFFLINE_POKEMON: {
     pikachu: {
       id: 25,

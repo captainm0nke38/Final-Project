@@ -1,6 +1,26 @@
 'use strict';
 
 class PokeApiService {
+  constructor() {
+    this.moveCache = new Map();
+  }
+
+  formatMoveName(slug) {
+    return String(slug)
+      .split('-')
+      .map(part => part.charAt(0).toUpperCase() + part.slice(1))
+      .join(' ');
+  }
+
+  buildFallbackMovepool(nameLower, primaryType) {
+    const sig = window.PokeData.SIGNATURE_MOVESETS[nameLower];
+    if (sig) return [...sig];
+    const allMoveKeys = Object.keys(window.PokeData.OFFLINE_MOVES);
+    const matching = allMoveKeys.filter(k => window.PokeData.OFFLINE_MOVES[k].type === primaryType);
+    const combined = [...new Set([...matching, 'quick-attack', 'hyper-voice', 'shadow-ball', 'earthquake'])];
+    return combined.slice(0, 6);
+  }
+
   async fetchPokemon(query) {
     const cleanQuery = String(query).toLowerCase().trim();
 
@@ -25,10 +45,22 @@ class PokeApiService {
         console.warn('Species flavor fetch skipped:', speciesErr.message);
       }
 
+      const rawMoveNames = (pokeData.moves || [])
+        .map(m => m.move?.name)
+        .filter(Boolean);
+
+      const knownStaples = Object.keys(window.PokeData.OFFLINE_MOVES);
+      const prioritized = [
+        ...rawMoveNames.filter(m => knownStaples.includes(m)),
+        ...rawMoveNames.filter(m => !knownStaples.includes(m))
+      ];
+      const availableMoves = [...new Set(prioritized)].slice(0, 36);
+      const types = pokeData.types.map(t => t.type.name);
+
       return {
         id: pokeData.id,
         name: pokeData.name.charAt(0).toUpperCase() + pokeData.name.slice(1),
-        types: pokeData.types.map(t => t.type.name),
+        types,
         height: pokeData.height / 10,
         weight: pokeData.weight / 10,
         baseExp: pokeData.base_experience || 100,
@@ -36,6 +68,7 @@ class PokeApiService {
         shinySprite: pokeData.sprites.other?.['official-artwork']?.front_shiny || pokeData.sprites.front_shiny,
         cryUrl: pokeData.cries?.latest || null,
         flavorText: flavorText,
+        availableMoves: availableMoves.length > 0 ? availableMoves : this.buildFallbackMovepool(pokeData.name, types[0]),
         stats: {
           hp: pokeData.stats[0]?.base_stat || 50,
           attack: pokeData.stats[1]?.base_stat || 50,
@@ -47,14 +80,61 @@ class PokeApiService {
       };
     } catch (err) {
       const offlineMap = window.PokeData.OFFLINE_POKEMON;
+      const attachFallbackMoves = (p) => ({
+        ...p,
+        availableMoves: this.buildFallbackMovepool(p.name.toLowerCase(), p.types[0])
+      });
+
       if (offlineMap[cleanQuery]) {
-        return offlineMap[cleanQuery];
+        return attachFallbackMoves(offlineMap[cleanQuery]);
       }
       const matchById = Object.values(offlineMap).find(p => p.id === parseInt(cleanQuery, 10));
       if (matchById) {
-        return matchById;
+        return attachFallbackMoves(matchById);
       }
       throw err;
+    }
+  }
+
+  async fetchMoveDetails(moveSlug) {
+    if (!moveSlug) return null;
+    const clean = String(moveSlug).toLowerCase().trim();
+
+    if (this.moveCache.has(clean)) {
+      return this.moveCache.get(clean);
+    }
+
+    const offlineMoves = window.PokeData.OFFLINE_MOVES;
+    if (offlineMoves[clean]) {
+      this.moveCache.set(clean, offlineMoves[clean]);
+      return offlineMoves[clean];
+    }
+
+    try {
+      const res = await fetch(`https://pokeapi.co/api/v2/move/${encodeURIComponent(clean)}`);
+      if (!res.ok) throw new Error('Move lookup failed');
+      const data = await res.json();
+      const moveObj = {
+        slug: clean,
+        name: this.formatMoveName(clean),
+        type: data.type?.name || 'normal',
+        power: data.power,
+        accuracy: data.accuracy,
+        category: data.damage_class?.name || 'physical'
+      };
+      this.moveCache.set(clean, moveObj);
+      return moveObj;
+    } catch {
+      const fallback = {
+        slug: clean,
+        name: this.formatMoveName(clean),
+        type: 'normal',
+        power: 60,
+        accuracy: 100,
+        category: 'physical'
+      };
+      this.moveCache.set(clean, fallback);
+      return fallback;
     }
   }
 }

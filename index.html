@@ -39,11 +39,12 @@
           <span class="sensor-dot dot-green"></span>
         </div>
         <div class="brand-titles">
-          <h1 class="app-title">PokéArchitect <span class="version-pill">v1.0</span></h1>
+          <h1 class="app-title">PokéArchitect <span class="version-pill">v1.5</span></h1>
           <p class="app-subtitle">Talking Pokédex &bull; Team Synergy Lab &bull; Battle Stadium</p>
         </div>
       </div>
 
+      <!-- Primary 3-Tab Switcher -->
       <nav class="mode-tabs" role="tablist" aria-label="Workspace modes">
         <button type="button" id="tab-btn-pokedex" class="mode-tab active" role="tab" aria-selected="true" aria-controls="panel-pokedex" data-tab="pokedex">
           <span aria-hidden="true">📖</span> Pokédex
@@ -106,6 +107,7 @@
       </nav>
 
       <div class="pokedex-grid">
+
         <section class="screen-card" aria-labelledby="visual-screen-heading">
           <header class="screen-header">
             <span id="visual-screen-heading" class="screen-eyebrow">DATA API &bull; PokéAPI Telemetry</span>
@@ -282,6 +284,7 @@
       </div>
 
       <div class="team-lab-grid">
+    
         <div class="screen-card">
           <header class="screen-header">
             <span class="screen-eyebrow">ACTIVE SQUAD ROSTER (PERSISTED IN LOCALSTORAGE)</span>
@@ -289,6 +292,28 @@
           </header>
 
           <div id="team-slots-grid" class="team-slots-grid" aria-live="polite">
+
+          </div>
+
+          <div class="moveset-editor" id="moveset-editor" aria-live="polite">
+            <div class="moveset-editor-header">
+              <div>
+                <h3 class="panel-subhead" id="editor-member-title">Select a Squad Member Above</h3>
+                <p class="synergy-note" id="editor-member-subtitle">Click any slot to customize its competitive role and 4 PokéAPI moves.</p>
+              </div>
+              <button type="button" id="btn-autopick-moves" class="btn btn-sm btn-glass" disabled>⚡ Auto-Pick Moves</button>
+            </div>
+
+            <div id="editor-controls-body" class="editor-controls-body hidden">
+              <div class="editor-role-row">
+                <label for="select-member-role" class="tuning-label">Competitive Role</label>
+                <select id="select-member-role" class="select-input"></select>
+              </div>
+
+              <div class="move-slots-grid" id="move-slots-grid">
+
+              </div>
+            </div>
           </div>
         </div>
 
@@ -304,10 +329,34 @@
           </figure>
 
           <div class="synergy-summary-box" id="synergy-summary-box">
-            <h3 class="panel-subhead">Defensive Vulnerability Scan</h3>
-            <p class="synergy-note" id="synergy-note">Add Pokémon to your squad to analyze 18-type defensive weaknesses and immunities.</p>
+            <h3 class="panel-subhead">Defensive &amp; Offensive Synergy</h3>
+            <p class="synergy-note" id="synergy-note">Add Pokémon to your squad to analyze 18-type defensive weaknesses and offensive move coverage.</p>
             <div id="weakness-pills-row" class="weakness-pills-row"></div>
           </div>
+        </div>
+      </div>
+
+      <div class="screen-card matrix-card">
+        <header class="matrix-header">
+          <div>
+            <span class="screen-eyebrow">MILESTONE 2 &bull; INTERACTIVE 18-TYPE COVERAGE MATRIX</span>
+            <h3 class="section-heading">Defensive Heatmap &amp; Offensive Coverage</h3>
+          </div>
+          <div class="matrix-filters" role="group" aria-label="Filter type matrix rows">
+            <button type="button" class="matrix-filter-btn active" data-filter="all">All 18 Types</button>
+            <button type="button" class="matrix-filter-btn" data-filter="risks">Team Risks (2×+)</button>
+            <button type="button" class="matrix-filter-btn" data-filter="gaps">Offense Gaps</button>
+          </div>
+        </header>
+
+        <div class="matrix-table-scroll">
+          <table class="coverage-table" id="coverage-table" aria-label="18-Type defensive weakness and offensive coverage matrix">
+
+          </table>
+        </div>
+
+        <div class="matrix-insight-bar" id="matrix-insight-bar" aria-live="polite">
+          Click any type row in the matrix to inspect exact squad vulnerabilities and super-effective move counters.
         </div>
       </div>
     </section>
@@ -329,6 +378,7 @@
         </div>
 
         <div class="gym-leaders-grid" id="gym-leaders-grid">
+
         </div>
 
         <div class="arena-scout-panel" id="arena-scout-panel">
