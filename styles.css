@@ -227,6 +227,15 @@ body {
   gap: 1.15rem;
 }
 
+.tab-panel.active {
+  animation: panelReveal 240ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes panelReveal {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
 .toolbar-card {
   background: var(--bg-card);
   border: 1px solid var(--border-subtle);
@@ -1270,6 +1279,7 @@ body {
   color: #e2e8f0;
 }
 
+
 .gym-leaders-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -1847,4 +1857,159 @@ body {
 
 .app-footer a:hover {
   text-decoration: underline;
+}
+
+.footer-right {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.shortcut-hint kbd {
+  display: inline-block;
+  font-family: var(--font-tech);
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: var(--bg-panel);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-primary);
+}
+
+.sprite-stage[data-primary-type="fire"] .sprite-aura {
+  background: radial-gradient(circle, rgba(239, 68, 68, 0.32), transparent 70%);
+}
+.sprite-stage[data-primary-type="water"] .sprite-aura {
+  background: radial-gradient(circle, rgba(59, 130, 246, 0.32), transparent 70%);
+}
+.sprite-stage[data-primary-type="grass"] .sprite-aura {
+  background: radial-gradient(circle, rgba(34, 197, 94, 0.3), transparent 70%);
+}
+.sprite-stage[data-primary-type="electric"] .sprite-aura {
+  background: radial-gradient(circle, rgba(250, 204, 21, 0.3), transparent 70%);
+}
+.sprite-stage[data-primary-type="ghost"] .sprite-aura,
+.sprite-stage[data-primary-type="poison"] .sprite-aura {
+  background: radial-gradient(circle, rgba(168, 85, 247, 0.32), transparent 70%);
+}
+.sprite-stage[data-primary-type="psychic"] .sprite-aura,
+.sprite-stage[data-primary-type="fairy"] .sprite-aura {
+  background: radial-gradient(circle, rgba(236, 72, 153, 0.3), transparent 70%);
+}
+.sprite-stage[data-primary-type="dragon"] .sprite-aura {
+  background: radial-gradient(circle, rgba(99, 102, 241, 0.32), transparent 70%);
+}
+.sprite-stage[data-primary-type="fighting"] .sprite-aura {
+  background: radial-gradient(circle, rgba(244, 63, 94, 0.28), transparent 70%);
+}
+
+.showdown-dialog {
+  border: none;
+  background: transparent;
+  padding: 0;
+  max-width: 600px;
+  width: 92vw;
+  margin: auto;
+}
+
+.showdown-dialog::backdrop {
+  background: rgba(4, 7, 15, 0.82);
+  backdrop-filter: blur(6px);
+}
+
+.modal-window {
+  background: var(--bg-shell);
+  border: 1px solid var(--border-bright);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75);
+  padding: 1.5rem;
+  color: var(--text-primary);
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.modal-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.btn-close-modal {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-secondary);
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  cursor: pointer;
+  font-size: 0.95rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.btn-close-modal:hover {
+  background: rgba(255, 255, 255, 0.14);
+  color: var(--text-primary);
+}
+
+.modal-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.modal-field-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.showdown-textarea {
+  width: 100%;
+  background: var(--bg-terminal);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  padding: 0.75rem;
+  color: #e2e8f0;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.82rem;
+  line-height: 1.45;
+  resize: vertical;
+}
+
+.showdown-textarea:focus {
+  border-color: var(--cyan);
+  outline: none;
+}
+
+.modal-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+
+@media (max-width: 640px) {
+  .app-shell {
+    padding: 1rem;
+  }
+  .mode-tabs {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .mode-tab {
+    flex: 1;
+    justify-content: center;
+    padding: 0.5rem 0.4rem;
+    font-size: 0.8rem;
+  }
+  .sensor-dots {
+    display: none;
+  }
 }

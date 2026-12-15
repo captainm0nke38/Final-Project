@@ -50,6 +50,7 @@ class PokeArchitectApp {
     this.domPresetChips = document.querySelectorAll('.preset-chip');
 
     this.domDexIdPill = document.getElementById('dex-id-pill');
+    this.domSpriteStage = document.getElementById('sprite-stage');
     this.domPokemonSprite = document.getElementById('pokemon-sprite');
     this.domBtnToggleShiny = document.getElementById('btn-toggle-shiny');
     this.domBtnPlayCry = document.getElementById('btn-play-cry');
@@ -93,6 +94,15 @@ class PokeArchitectApp {
     this.domWeaknessPillsRow = document.getElementById('weakness-pills-row');
     this.domBtnAutofillTeam = document.getElementById('btn-autofill-team');
     this.domBtnClearTeam = document.getElementById('btn-clear-team');
+    this.domBtnOpenShowdown = document.getElementById('btn-open-showdown');
+    this.domBtnCopyTrainerPass = document.getElementById('btn-copy-trainer-pass');
+
+    this.domShowdownModal = document.getElementById('showdown-modal');
+    this.domBtnCloseShowdown = document.getElementById('btn-close-showdown');
+    this.domBtnLoadSampleImport = document.getElementById('btn-load-sample-import');
+    this.domShowdownTextarea = document.getElementById('showdown-textarea');
+    this.domBtnCopyShowdown = document.getElementById('btn-copy-showdown');
+    this.domBtnImportShowdown = document.getElementById('btn-import-showdown');
 
     this.domEditorMemberTitle = document.getElementById('editor-member-title');
     this.domEditorMemberSubtitle = document.getElementById('editor-member-subtitle');
@@ -261,6 +271,28 @@ class PokeArchitectApp {
       this.domBtnToggleAnnouncer.textContent = this.announceBattleTurns ? '🎙️ Voice: ON' : '🎙️ Voice: OFF';
       if (!this.announceBattleTurns) this.voice.stop();
     });
+
+    this.domBtnOpenShowdown.addEventListener('click', () => this.openShowdownModal());
+    this.domBtnCloseShowdown.addEventListener('click', () => this.domShowdownModal.close());
+    this.domShowdownModal.addEventListener('click', (e) => {
+      if (e.target === this.domShowdownModal) this.domShowdownModal.close();
+    });
+    this.domBtnLoadSampleImport.addEventListener('click', () => {
+      this.domShowdownTextarea.value = this.getSampleShowdownText();
+      this.audio.playBeep();
+    });
+    this.domBtnCopyShowdown.addEventListener('click', () => this.copyShowdownText());
+    this.domBtnImportShowdown.addEventListener('click', () => this.importShowdownTeam());
+    this.domBtnCopyTrainerPass.addEventListener('click', () => this.copyTrainerPass());
+
+    document.addEventListener('keydown', (e) => {
+      const tag = document.activeElement?.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+      if (this.domShowdownModal?.open) return;
+      if (e.key === '1') this.switchTab('pokedex');
+      else if (e.key === '2') this.switchTab('team');
+      else if (e.key === '3') this.switchTab('arena');
+    });
   }
 
   switchTab(tabName) {
@@ -306,6 +338,9 @@ class PokeArchitectApp {
   renderPokemon(p) {
     this.domDexIdPill.textContent = `#${String(p.id).padStart(3, '0')}`;
     this.domPokemonName.textContent = p.name;
+    if (this.domSpriteStage && p.types && p.types[0]) {
+      this.domSpriteStage.setAttribute('data-primary-type', p.types[0].toLowerCase());
+    }
     this.domPokemonSprite.src = p.sprite;
     this.domPokemonSprite.alt = `Official artwork of ${p.name}`;
 
@@ -1579,7 +1614,162 @@ class PokeArchitectApp {
       this.voice.speak(message);
     }
   }
-  
+
+  exportShowdownText() {
+    if (this.team.length === 0) return '';
+    return this.team
+      .map((member) => {
+        const moveLines = (member.moves || [])
+          .map(slug => `- ${this.api.formatMoveName(slug)}`)
+          .join('\n');
+        return `${member.name}\nAbility: Competitive (${member.role || 'Balanced'})\nLevel: 50\n${moveLines}`;
+      })
+      .join('\n\n');
+  }
+
+  getSampleShowdownText() {
+    return [
+      'Garchomp @ Rocky Helmet',
+      '- Earthquake',
+      '- Dragon Claw',
+      '- Crunch',
+      '- Flamethrower',
+      '',
+      'Gengar @ Focus Sash',
+      '- Shadow Ball',
+      '- Sludge Bomb',
+      '- Focus Blast',
+      '- Dark Pulse',
+      '',
+      'Lucario @ Life Orb',
+      '- Aura Sphere',
+      '- Flash Cannon',
+      '- Dragon Pulse',
+      '- Quick Attack'
+    ].join('\n');
+  }
+
+  parseShowdownText(rawText) {
+    const blocks = String(rawText || '')
+      .trim()
+      .split(/\n\s*\n+/)
+      .filter(Boolean)
+      .slice(0, 6);
+
+    return blocks
+      .map((block) => {
+        const lines = block.split('\n').map(l => l.trim()).filter(Boolean);
+        if (lines.length === 0) return null;
+
+        let header = lines[0].split('@')[0].trim();
+        header = header.replace(/\([MF]\)\s*$/i, '').trim();
+        const parenMatch = header.match(/\(([^)]+)\)\s*$/);
+        const speciesName = (parenMatch ? parenMatch[1] : header).trim();
+
+        const moves = lines
+          .filter(line => line.startsWith('-'))
+          .map(line => line.replace(/^-\s*/, '').trim().toLowerCase().replace(/\s+/g, '-'))
+          .slice(0, 4);
+
+        return { speciesName, moves };
+      })
+      .filter(entry => entry && entry.speciesName);
+  }
+
+  openShowdownModal() {
+    this.domShowdownTextarea.value = this.exportShowdownText() || '';
+    if (typeof this.domShowdownModal.showModal === 'function') {
+      this.domShowdownModal.showModal();
+    }
+  }
+
+  async copyShowdownText() {
+    const text = this.domShowdownTextarea.value.trim() || this.exportShowdownText();
+    if (!text) {
+      this.showToast('Your squad is empty — add Pokémon or load an example first.', '⚠️');
+      return;
+    }
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(text);
+        this.showToast('Copied Showdown team text to clipboard!', '📋');
+      }
+    } catch {
+      this.showToast('Clipboard permission unavailable.', '⚠️');
+    }
+  }
+
+  async importShowdownTeam() {
+    const raw = this.domShowdownTextarea.value.trim();
+    if (!raw) {
+      this.showToast('Paste a Showdown team or click "Load Pro Example" first.', '⚠️');
+      return;
+    }
+
+    const parsed = this.parseShowdownText(raw);
+    if (parsed.length === 0) {
+      this.showToast('Could not detect any Pokémon entries in that text.', '⚠️');
+      return;
+    }
+
+    this.domBtnImportShowdown.disabled = true;
+    this.domBtnImportShowdown.textContent = 'Importing...';
+    const importedTeam = [];
+
+    for (let i = 0; i < parsed.length; i++) {
+      const entry = parsed[i];
+      try {
+        const poke = await this.api.fetchPokemon(entry.speciesName);
+        const hydrated = this.hydrateMemberDefaults({
+          uid: `${poke.id}-import-${Date.now()}-${i}`,
+          id: poke.id,
+          name: poke.name,
+          types: poke.types,
+          sprite: poke.sprite,
+          stats: poke.stats,
+          availableMoves: poke.availableMoves,
+          moves: entry.moves.length === 4 ? entry.moves : undefined
+        });
+        importedTeam.push(hydrated);
+      } catch (err) {
+        console.warn(`Skipped unknown import "${entry.speciesName}":`, err.message);
+      }
+    }
+
+    this.domBtnImportShowdown.disabled = false;
+    this.domBtnImportShowdown.textContent = '📥 Import Squad';
+
+    if (importedTeam.length > 0) {
+      this.team = importedTeam;
+      this.selectedSlotIndex = 0;
+      this.saveTeamToStorage();
+      this.renderTeamLab();
+      this.audio.playFanfare();
+      this.domShowdownModal.close();
+      this.showToast(`Imported ${importedTeam.length} Pokémon into Team Lab!`, '📥');
+    } else {
+      this.showToast('None of those Pokémon names were recognized by PokéAPI.', '⚠️');
+    }
+  }
+
+  async copyTrainerPass() {
+    const names = this.team.length > 0 ? this.team.map(m => m.name).join(', ') : 'No Pokémon staged';
+    const grade = this.domTeamSynergyGrade?.textContent || 'Grade: --';
+    const avgBst = this.domTeamAvgBst?.textContent || 'Avg BST: 0';
+    const badgeCount = `${this.earnedBadges.length}/${window.PokeData.GYM_LEADERS.length}`;
+    const pass = `🏆 PokéArchitect Trainer Pass\nSquad (${this.team.length}/6): ${names}\n${grade} | ${avgBst}\nGym Badges Earned: ${badgeCount}`;
+
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(pass);
+        this.audio.playBeep();
+        this.showToast('Copied Trainer Pass summary to clipboard!', '🪪');
+      }
+    } catch {
+      this.showToast('Clipboard permission unavailable.', '⚠️');
+    }
+  }
+
   async shareCard() {
     if (!this.currentPokemon) return;
     const text = `PokéArchitect Scan: ${this.currentPokemon.name} (#${this.currentPokemon.id}) | ${this.currentPokemon.types.join('/')} | "${this.currentPokemon.flavorText}"`;

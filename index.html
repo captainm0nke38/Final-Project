@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="PokéArchitect: An interactive Cyber-Pokédex, Competitive Team Synergy Lab, and 8-Bit Battle Stadium powered by PokéAPI, Web Speech API, Web Audio API, and HTML5 Canvas.">
   <title>PokéArchitect — Talking Pokédex &amp; Competitive Team Lab</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23dc2626' stroke='%230f172a' stroke-width='4'/%3E%3Cpath d='M2 32h60a30 30 0 0 1-60 0z' fill='%23f8fafc'/%3E%3Crect x='2' y='29' width='60' height='6' fill='%230f172a'/%3E%3Ccircle cx='32' cy='32' r='10' fill='%23f8fafc' stroke='%230f172a' stroke-width='4'/%3E%3Ccircle cx='32' cy='32' r='4' fill='%2338bdf8'/%3E%3C/svg%3E">
 
   <link rel="stylesheet" href="./styles.css">
 
@@ -39,7 +40,7 @@
           <span class="sensor-dot dot-green"></span>
         </div>
         <div class="brand-titles">
-          <h1 class="app-title">PokéArchitect <span class="version-pill">v2.0</span></h1>
+          <h1 class="app-title">PokéArchitect <span class="version-pill">Final</span></h1>
           <p class="app-subtitle">Talking Pokédex &bull; Team Synergy Lab &bull; Battle Stadium</p>
         </div>
       </div>
@@ -71,9 +72,34 @@
               type="search"
               id="pokemon-search-input"
               class="search-input"
+              list="pokemon-quick-list"
               placeholder="Search Pokémon by name or ID (e.g. Gengar, 25, 448)..."
               autocomplete="off"
               spellcheck="false">
+            <datalist id="pokemon-quick-list">
+              <option value="Pikachu"></option>
+              <option value="Charizard"></option>
+              <option value="Blastoise"></option>
+              <option value="Venusaur"></option>
+              <option value="Gengar"></option>
+              <option value="Dragonite"></option>
+              <option value="Mewtwo"></option>
+              <option value="Tyranitar"></option>
+              <option value="Gardevoir"></option>
+              <option value="Metagross"></option>
+              <option value="Garchomp"></option>
+              <option value="Lucario"></option>
+              <option value="Eevee"></option>
+              <option value="Umbreon"></option>
+              <option value="Snorlax"></option>
+              <option value="Gyarados"></option>
+              <option value="Arcanine"></option>
+              <option value="Alakazam"></option>
+              <option value="Scizor"></option>
+              <option value="Mimikyu"></option>
+              <option value="Greninja"></option>
+              <option value="Rayquaza"></option>
+            </datalist>
             <button type="submit" id="search-btn" class="btn btn-accent-yellow">Scan</button>
           </div>
         </form>
@@ -113,7 +139,7 @@
             <span class="dex-number" id="dex-id-pill">#025</span>
           </header>
 
-          <figure class="sprite-stage">
+          <figure class="sprite-stage" id="sprite-stage" data-primary-type="electric">
             <div class="sprite-aura" aria-hidden="true"></div>
             <img
               id="pokemon-sprite"
@@ -278,6 +304,8 @@
         </div>
         <div class="toolbar-actions">
           <button type="button" id="btn-autofill-team" class="btn btn-primary">⚡ Auto-Fill Balanced Squad</button>
+          <button type="button" id="btn-open-showdown" class="btn btn-dark">📤 Import / Export</button>
+          <button type="button" id="btn-copy-trainer-pass" class="btn btn-dark">🪪 Trainer Pass</button>
           <button type="button" id="btn-clear-team" class="btn btn-dark">🗑️ Clear Roster</button>
         </div>
       </div>
@@ -476,14 +504,49 @@
     <footer class="app-footer">
       <div class="footer-left">
         <p class="footer-title"><strong>PokéArchitect</strong> &bull; Final Project</p>
-        <p class="footer-meta">Powered by PokéAPI, Web Speech API, Web Audio API, Canvas 2D API &amp; Web Storage.</p>
+        <p class="footer-meta">Powered by PokéAPI, Web Speech API, Web Audio API, Canvas 2D API, Clipboard API &amp; Web Storage.</p>
       </div>
       <div class="footer-right">
+        <span class="shortcut-hint">Shortcuts: Keys <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> switch tabs</span>
         <a href="https://pokeapi.co/" target="_blank" rel="noopener noreferrer">PokéAPI Docs</a>
       </div>
     </footer>
 
   </div>
+
+  <dialog id="showdown-modal" class="showdown-dialog" aria-labelledby="showdown-modal-title">
+    <div class="modal-window">
+      <header class="modal-header">
+        <div>
+          <span class="screen-eyebrow">MILESTONE 4 &bull; TEAM PORTABILITY</span>
+          <h2 id="showdown-modal-title" class="section-heading">Showdown Import &amp; Export</h2>
+        </div>
+        <button type="button" id="btn-close-showdown" class="btn-close-modal" aria-label="Close Import and Export dialog">✕</button>
+      </header>
+
+      <p class="section-desc">
+        Export your current Team Lab roster in standard Pokémon Showdown text format, or paste a team below to import Pokémon and moves directly via PokéAPI.
+      </p>
+
+      <div class="modal-field">
+        <div class="modal-field-header">
+          <label for="showdown-textarea" class="tuning-label">Team Roster Text</label>
+          <button type="button" id="btn-load-sample-import" class="btn btn-sm btn-glass">Load Pro Example</button>
+        </div>
+        <textarea
+          id="showdown-textarea"
+          class="showdown-textarea"
+          rows="11"
+          spellcheck="false"
+          placeholder="Paste a Showdown team here (e.g.&#10;Garchomp&#10;- Earthquake&#10;- Dragon Claw&#10;- Crunch&#10;- Flamethrower)..."></textarea>
+      </div>
+
+      <footer class="modal-footer">
+        <button type="button" id="btn-copy-showdown" class="btn btn-dark">📋 Copy Export Text</button>
+        <button type="button" id="btn-import-showdown" class="btn btn-primary">📥 Import Squad</button>
+      </footer>
+    </div>
+  </dialog>
 
   <script defer src="./js/data.js"></script>
   <script defer src="./js/services.js"></script>
